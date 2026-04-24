@@ -74,3 +74,10 @@
 - [x] Fix CodeMirror editor layout garbled in production (caused by missing font metrics)
 - [x] Fix .NET API launcher: was calling `dotnet <native-binary>` (invalid) — now runs native binary directly
 - [x] Fix .NET API not starting in production: launcher now auto-installs .NET 8 runtime if missing
+
+## Permalink Feature
+- [x] Implement permalink encoding/decoding utility (base64url compress SQL + version into URL hash)
+- [x] Share button in toolbar — copies permalink to clipboard with toast confirmation
+- [x] Auto-load SQL + version from URL hash on page open
+- [x] Update URL hash silently when user parses (so browser back/forward works)
+- [x] Write vitest tests for the permalink encode/decode utility

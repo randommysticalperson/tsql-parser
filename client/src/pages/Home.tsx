@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { Play, Wand2, Copy, Check, Github, Database, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -14,6 +14,8 @@ import { ErrorPanel, type ParseError } from "@/components/ErrorPanel";
 import { SnippetsDrawer } from "@/components/SnippetsDrawer";
 import { VersionSelector, type SqlVersion } from "@/components/VersionSelector";
 import { FormatOptions, DEFAULT_FORMAT_OPTIONS, type FormatOptionsState } from "@/components/FormatOptions";
+import { ShareButton } from "@/components/ShareButton";
+import { readPermalinkFromUrl, writePermalinkToUrl } from "@/lib/permalink";
 
 const INITIAL_SQL = `-- Welcome to the T-SQL Parser
 -- Powered by Microsoft.SqlServer.TransactSql.ScriptDom
@@ -36,8 +38,12 @@ ORDER BY d.DepartmentName, e.LastName;
 type TabKey = "ast" | "tokens" | "formatted" | "errors";
 
 export default function Home() {
-  const [sql, setSql] = useState(INITIAL_SQL);
-  const [sqlVersion, setSqlVersion] = useState<SqlVersion>("2022");
+  // Initialise from URL hash if present, otherwise use the default snippet
+  const [permalinkLoaded] = useState(() => readPermalinkFromUrl());
+  const [sql, setSql] = useState(permalinkLoaded?.sql ?? INITIAL_SQL);
+  const [sqlVersion, setSqlVersion] = useState<SqlVersion>(
+    (permalinkLoaded?.version as SqlVersion) ?? "2022"
+  );
   const [activeTab, setActiveTab] = useState<TabKey>("ast");
   const [formatOptions, setFormatOptions] = useState<FormatOptionsState>(DEFAULT_FORMAT_OPTIONS);
 
@@ -101,11 +107,14 @@ export default function Home() {
     retry: 3,
   });
 
+  // Keep the URL hash in sync whenever the user parses, so the browser
+  // back/forward history reflects the current query + version.
   const handleParse = useCallback(() => {
     if (!sql.trim()) {
       toast.warning("Please enter some T-SQL first");
       return;
     }
+    writePermalinkToUrl({ sql, version: sqlVersion });
     parseMutation.mutate({ sql, sqlVersion });
   }, [sql, sqlVersion, parseMutation]);
 
@@ -122,6 +131,8 @@ export default function Home() {
     setSql(snippetSql);
     setParseResult(null);
     setFormattedSql(null);
+    // Clear the hash when loading a snippet so the URL doesn't misrepresent state
+    window.history.replaceState(null, "", window.location.pathname);
     toast.info("Snippet loaded — click Parse to analyze");
   }, []);
 
@@ -132,6 +143,17 @@ export default function Home() {
       toast.success("Formatted SQL applied to editor");
     }
   }, [formattedSql]);
+
+  // If a permalink was present on load, show a subtle welcome toast
+  useEffect(() => {
+    if (permalinkLoaded) {
+      toast.info("Query loaded from shared link", {
+        description: `SQL Server ${permalinkLoaded.version} · click Parse to analyze`,
+        duration: 4000,
+      });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Jump to line in editor when clicking an error
   const handleErrorClick = useCallback((error: ParseError) => {
@@ -209,6 +231,7 @@ export default function Home() {
 
           <div className="ml-auto flex items-center gap-2">
             <VersionSelector value={sqlVersion} onChange={setSqlVersion} />
+            <ShareButton sql={sql} version={sqlVersion} />
             <SnippetsDrawer onLoad={handleLoadSnippet} />
             <a
               href="https://github.com/microsoft/sqlscriptdom"
