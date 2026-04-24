@@ -428,6 +428,241 @@ PRINT @IndexSQL;
 -- EXEC sp_executesql @IndexSQL;  -- uncomment to execute`,
   },
   {
+    id: "execute-as-ownership",
+    title: "EXECUTE AS / Ownership Chaining",
+    category: "Security",
+    description: "EXECUTE AS context switching, ownership chaining risks, and safe delegation patterns",
+    sql: `-- ============================================================
+-- EXECUTE AS / OWNERSHIP CHAINING
+-- ============================================================
+-- SQL Server lets you switch execution context with EXECUTE AS.
+-- Ownership chaining silently bypasses permission checks when
+-- the owner of a procedure also owns the referenced tables.
+-- Understanding both is essential for secure schema design.
+-- ============================================================
+
+-- ① EXECUTE AS LOGIN / USER — impersonation for testing
+-- Temporarily switch to another principal to verify permissions.
+EXECUTE AS LOGIN = 'app_readonly_user';
+    SELECT SUSER_SNAME() AS CurrentLogin;   -- confirms impersonation
+    SELECT TOP 5 * FROM dbo.Products;       -- succeeds if user has SELECT
+    -- INSERT INTO dbo.Products ...         -- will fail: no INSERT right
+REVERT;                                     -- restore original context
+SELECT SUSER_SNAME() AS RestoredLogin;
+
+-- ② EXECUTE AS OWNER on a stored procedure
+-- The procedure runs as its owner (dbo), so callers need only
+-- EXECUTE permission — they do NOT need SELECT on the base table.
+-- This is ownership chaining in action.
+CREATE OR ALTER PROCEDURE dbo.usp_GetSensitiveReport
+WITH EXECUTE AS OWNER          -- elevates to dbo for this proc only
+AS
+BEGIN
+    SET NOCOUNT ON;
+    -- Caller never gets direct table access; only this controlled view.
+    SELECT
+        e.EmployeeID,
+        e.FirstName + ' ' + e.LastName AS FullName,
+        e.Salary,
+        d.DepartmentName
+    FROM dbo.Employees AS e
+    JOIN dbo.Departments AS d ON e.DepartmentID = d.DepartmentID
+    WHERE e.IsActive = 1;
+END;
+
+-- ③ Ownership chaining RISK: cross-schema break
+-- Chaining breaks when the proc owner differs from the table owner.
+-- Here dbo owns the proc but [reports] schema owns the table —
+-- SQL Server WILL check permissions on the table separately.
+CREATE OR ALTER PROCEDURE dbo.usp_CrossSchemaReport
+WITH EXECUTE AS OWNER
+AS
+BEGIN
+    -- ⚠ Ownership chain broken: dbo ≠ reports schema owner
+    -- Callers need explicit SELECT on reports.AuditLog
+    SELECT TOP 100 * FROM reports.AuditLog ORDER BY LoggedAt DESC;
+END;
+
+-- ④ Safe pattern: grant EXECUTE, deny direct table access
+-- Application role gets only EXECUTE on the proc — never raw SELECT.
+GRANT EXECUTE ON dbo.usp_GetSensitiveReport TO [app_service_account];
+DENY  SELECT  ON dbo.Employees              TO [app_service_account];
+DENY  SELECT  ON dbo.Departments            TO [app_service_account];
+
+-- ⑤ Audit who is running AS whom
+SELECT
+    session_id,
+    login_name,
+    original_login_name,
+    CASE WHEN login_name <> original_login_name
+         THEN 'IMPERSONATING'
+         ELSE 'self'
+    END AS ImpersonationStatus
+FROM sys.dm_exec_sessions
+WHERE is_user_process = 1
+ORDER BY session_id;`,
+  },
+  {
+    id: "row-level-security",
+    title: "Row-Level Security (CREATE SECURITY POLICY)",
+    category: "Security",
+    description: "CREATE SECURITY POLICY with inline table-valued filter and block predicates",
+    sql: `-- ============================================================
+-- ROW-LEVEL SECURITY (RLS)
+-- ============================================================
+-- RLS lets SQL Server automatically filter or block rows based
+-- on the current execution context — no application-layer WHERE
+-- clauses needed.  Two predicate types:
+--   FILTER  — silently hides rows the user cannot see (SELECT)
+--   BLOCK   — raises an error when a user tries to write a row
+--             they would not be able to read (INSERT/UPDATE/DELETE)
+-- ============================================================
+
+-- ① Schema setup: multi-tenant Orders table
+-- Each row belongs to a TenantID; tenants must never see each other.
+CREATE TABLE dbo.Orders (
+    OrderID   INT           NOT NULL IDENTITY PRIMARY KEY,
+    TenantID  INT           NOT NULL,
+    OrderDate DATE          NOT NULL DEFAULT CAST(GETDATE() AS DATE),
+    Amount    DECIMAL(12,2) NOT NULL
+);
+
+-- ② The security predicate function
+-- Must be schema-bound; receives the TenantID column value.
+-- Returns 1 (allow) when the row's TenantID matches the session context.
+CREATE OR ALTER FUNCTION security.fn_TenantFilter
+    (@TenantID INT)
+RETURNS TABLE
+WITH SCHEMABINDING
+AS
+RETURN
+    SELECT 1 AS fn_result
+    WHERE @TenantID = CAST(SESSION_CONTEXT(N'TenantID') AS INT);
+--  ↑ SESSION_CONTEXT is set by the application on each connection open.
+
+-- ③ Create the security policy
+CREATE SECURITY POLICY security.TenantIsolationPolicy
+    ADD FILTER PREDICATE security.fn_TenantFilter(TenantID)
+        ON dbo.Orders,
+    ADD BLOCK  PREDICATE security.fn_TenantFilter(TenantID)
+        ON dbo.Orders AFTER INSERT,
+    ADD BLOCK  PREDICATE security.fn_TenantFilter(TenantID)
+        ON dbo.Orders BEFORE UPDATE
+WITH (STATE = ON, SCHEMABINDING = ON);
+
+-- ④ Application sets context at connection time (e.g. from middleware)
+EXEC sp_set_session_context @key = N'TenantID', @value = 42, @read_only = 1;
+
+-- Now this query automatically returns ONLY Tenant 42 rows —
+-- no WHERE clause needed in application code.
+SELECT OrderID, OrderDate, Amount FROM dbo.Orders;
+
+-- ⑤ Bypass RLS for admin / reporting (WITH NOLOCK is NOT enough)
+-- Admins need ALTER ANY SECURITY POLICY or the policy must be disabled.
+ALTER SECURITY POLICY security.TenantIsolationPolicy WITH (STATE = OFF);
+-- Run admin report here...
+ALTER SECURITY POLICY security.TenantIsolationPolicy WITH (STATE = ON);
+
+-- ⑥ Inspect all active security policies in the database
+SELECT
+    pol.name                          AS PolicyName,
+    pol.is_enabled,
+    pol.is_schema_bound,
+    pred.predicate_type_desc          AS PredicateType,
+    OBJECT_NAME(pred.target_object_id) AS TargetTable,
+    OBJECT_SCHEMA_NAME(pred.function_object_id)
+        + '.' + OBJECT_NAME(pred.function_object_id) AS PredicateFunction
+FROM sys.security_policies     AS pol
+JOIN sys.security_predicates   AS pred
+    ON pol.object_id = pred.object_id
+ORDER BY pol.name, pred.predicate_type_desc;`,
+  },
+  {
+    id: "deny-revoke-audit",
+    title: "DENY / REVOKE Permission Auditing",
+    category: "Security",
+    description: "GRANT, DENY, REVOKE patterns and querying sys.database_permissions for auditing",
+    sql: `-- ============================================================
+-- PERMISSION MANAGEMENT & AUDITING
+-- ============================================================
+-- GRANT  — gives a permission
+-- DENY   — explicitly forbids (overrides GRANT, even via role)
+-- REVOKE — removes a previously granted or denied permission
+--
+-- Audit trail lives in sys.database_permissions and
+-- sys.server_permissions for instance-level rights.
+-- ============================================================
+
+-- ① Principle of least privilege: grant only what is needed
+-- Application service account: read-only on specific tables
+GRANT SELECT ON dbo.Products    TO [app_api_user];
+GRANT SELECT ON dbo.Categories  TO [app_api_user];
+GRANT EXECUTE ON dbo.usp_SearchProducts TO [app_api_user];
+
+-- Explicitly deny access to sensitive tables even if a role grants it
+DENY SELECT ON dbo.Employees    TO [app_api_user];
+DENY SELECT ON dbo.Salaries     TO [app_api_user];
+DENY SELECT ON dbo.AuditLog     TO [app_api_user];
+
+-- ② Revoking a previously granted permission
+-- REVOKE removes the ACE; if the user has the right via a role it still applies.
+REVOKE SELECT ON dbo.Categories FROM [app_api_user];
+-- To fully block, use DENY instead of REVOKE.
+
+-- ③ Column-level permissions (fine-grained)
+GRANT SELECT ON dbo.Employees (EmployeeID, FirstName, LastName, DepartmentID)
+    TO [app_hr_readonly];
+DENY  SELECT ON dbo.Employees (Salary, BankAccountNo, TaxID)
+    TO [app_hr_readonly];
+
+-- ④ Audit: all explicit permissions on a specific table
+SELECT
+    pr.name                  AS Principal,
+    pr.type_desc             AS PrincipalType,
+    perm.permission_name,
+    perm.state_desc          AS PermissionState,   -- GRANT / DENY / REVOKE
+    OBJECT_NAME(perm.major_id) AS ObjectName,
+    col.name                 AS ColumnName          -- NULL = table-level
+FROM sys.database_permissions AS perm
+JOIN sys.database_principals  AS pr
+    ON perm.grantee_principal_id = pr.principal_id
+LEFT JOIN sys.columns AS col
+    ON perm.major_id = col.object_id
+   AND perm.minor_id = col.column_id
+WHERE perm.major_id = OBJECT_ID('dbo.Employees')
+ORDER BY pr.name, perm.permission_name, col.name;
+
+-- ⑤ Audit: find all DENY entries database-wide (security review)
+SELECT
+    pr.name                  AS DeniedPrincipal,
+    pr.type_desc             AS PrincipalType,
+    perm.permission_name,
+    COALESCE(
+        OBJECT_SCHEMA_NAME(perm.major_id) + '.' + OBJECT_NAME(perm.major_id),
+        'DATABASE'
+    )                        AS SecurableName,
+    perm.state_desc
+FROM sys.database_permissions AS perm
+JOIN sys.database_principals  AS pr
+    ON perm.grantee_principal_id = pr.principal_id
+WHERE perm.state = 'D'          -- D = DENY
+ORDER BY pr.name, perm.permission_name;
+
+-- ⑥ Effective permissions for the current user
+SELECT * FROM fn_my_permissions('dbo.Employees', 'OBJECT')
+ORDER BY subentity_name, permission_name;
+
+-- ⑦ Role membership audit
+SELECT
+    r.name  AS RoleName,
+    m.name  AS MemberName,
+    m.type_desc AS MemberType
+FROM sys.database_role_members AS rm
+JOIN sys.database_principals   AS r ON rm.role_principal_id   = r.principal_id
+JOIN sys.database_principals   AS m ON rm.member_principal_id = m.principal_id
+ORDER BY r.name, m.name;`,
+  },
+  {
     id: "error-example",
     title: "Syntax Error Example",
     category: "Errors",

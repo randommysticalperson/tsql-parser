@@ -89,3 +89,12 @@
 - [x] Highlight matching text in node type labels
 - [x] Show "no results" empty state when search yields nothing
 - [x] Write vitest tests for the astSearch walk/match logic
+
+## Security Snippets Expansion & Safe Version Diff
+- [x] Add "EXECUTE AS / Ownership Chaining" security snippet
+- [x] Add "Row-Level Security (CREATE SECURITY POLICY)" snippet
+- [x] Add "DENY / REVOKE Permission Auditing" snippet
+- [x] Build SafeVersionDiff component: side-by-side diff of dangerous vs sp_executesql rewrite
+- [x] Add "Safe version" button to the SQL Injection Detection snippet in SnippetsDrawer
+- [x] Wire SafeVersionDiff to load in a modal/sheet when "Safe version" is clicked
+- [x] Write vitest tests for the safe-version rewrite logic
