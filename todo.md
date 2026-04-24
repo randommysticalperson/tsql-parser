@@ -64,3 +64,7 @@
 
 ## Final
 - [x] Save checkpoint
+
+## New Snippets
+- [x] Add "SQL Injection Detection" snippet showing classic injection patterns and sp_executesql safe parameterization
+- [x] Add "SQL Injection — Legitimate Use" snippet showing ethical/benign dynamic SQL (search proc, schema inspection)

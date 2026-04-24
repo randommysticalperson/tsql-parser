@@ -259,6 +259,175 @@ OUTPUT
     inserted.ProductName;`,
   },
   {
+    id: "sql-injection-detection",
+    title: "SQL Injection Detection",
+    category: "Security",
+    description: "Classic injection patterns vs. safe parameterized sp_executesql",
+    sql: `-- ============================================================
+-- SQL INJECTION: What it looks like in the parse tree
+-- ============================================================
+-- The parser sees the INJECTED payload as valid T-SQL.
+-- Paste each block separately to inspect its AST.
+-- ============================================================
+
+-- ① Classic tautology injection
+-- Attacker input: username = ' OR '1'='1
+-- The resulting string concatenation produces:
+SELECT *
+FROM   dbo.Users
+WHERE  Username = '' OR '1' = '1'  -- always TRUE → returns all rows
+  AND  Password = 'anything';
+
+-- ② UNION-based data exfiltration
+-- Attacker appends a UNION to harvest data from another table:
+SELECT ProductName, Price
+FROM   dbo.Products
+WHERE  CategoryID = 0
+UNION
+SELECT Username, PasswordHash   -- injected: dumps credentials
+FROM   dbo.Users;
+
+-- ③ Stacked statement / DROP injection
+-- Attacker terminates the statement and appends destructive DDL:
+SELECT * FROM dbo.Orders WHERE OrderID = 1;
+DROP TABLE dbo.Orders;           -- injected second statement
+
+-- ④ Comment-based bypass
+-- Attacker uses -- to silence the rest of the original query:
+SELECT * FROM dbo.Users
+WHERE  Username = 'admin' --' AND Password = 'x';
+
+-- ============================================================
+-- THE FIX: Always use sp_executesql with typed parameters.
+-- The parser shows @Username as a VariableReference, NOT
+-- as raw string data — injection is structurally impossible.
+-- ============================================================
+DECLARE @sql       NVARCHAR(500);
+DECLARE @Username  NVARCHAR(100) = N'admin';   -- user-supplied input
+DECLARE @Password  NVARCHAR(100) = N'secret';
+
+SET @sql = N'
+    SELECT UserID, Username, Email
+    FROM   dbo.Users
+    WHERE  Username = @p_Username
+      AND  Password = @p_Password';
+
+EXEC sp_executesql
+    @sql,
+    N'@p_Username NVARCHAR(100), @p_Password NVARCHAR(100)',
+    @p_Username = @Username,
+    @p_Password = @Password;`,
+  },
+  {
+    id: "sql-injection-legitimate",
+    title: "Dynamic SQL — Legitimate Use",
+    category: "Security",
+    description: "Ethical dynamic SQL: optional filters, schema inspection, search procs",
+    sql: `-- ============================================================
+-- LEGITIMATE USES OF DYNAMIC SQL (not for harm)
+-- ============================================================
+-- Dynamic SQL is a valid and powerful T-SQL feature when used
+-- responsibly.  Every example below uses sp_executesql with
+-- parameters — the input is NEVER concatenated as raw text.
+-- ============================================================
+
+-- ① Optional / conditional WHERE filters
+-- A search procedure where any parameter can be NULL (omitted).
+CREATE OR ALTER PROCEDURE dbo.usp_SearchProducts
+    @Name       NVARCHAR(200) = NULL,
+    @CategoryID INT           = NULL,
+    @MinPrice   DECIMAL(10,2) = NULL,
+    @MaxPrice   DECIMAL(10,2) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @sql    NVARCHAR(MAX);
+    DECLARE @params NVARCHAR(MAX);
+
+    SET @sql = N'
+        SELECT ProductID, ProductName, CategoryID, UnitPrice
+        FROM   dbo.Products
+        WHERE  IsActive = 1';
+
+    -- Each clause is appended only when the parameter is supplied.
+    -- The VALUES are always bound as parameters — never concatenated.
+    IF @Name IS NOT NULL
+        SET @sql += N' AND ProductName LIKE @p_Name';
+
+    IF @CategoryID IS NOT NULL
+        SET @sql += N' AND CategoryID = @p_CategoryID';
+
+    IF @MinPrice IS NOT NULL
+        SET @sql += N' AND UnitPrice >= @p_MinPrice';
+
+    IF @MaxPrice IS NOT NULL
+        SET @sql += N' AND UnitPrice <= @p_MaxPrice';
+
+    SET @sql += N' ORDER BY ProductName;';
+
+    SET @params = N'
+        @p_Name       NVARCHAR(200),
+        @p_CategoryID INT,
+        @p_MinPrice   DECIMAL(10,2),
+        @p_MaxPrice   DECIMAL(10,2)';
+
+    EXEC sp_executesql @sql, @params,
+        @p_Name       = @Name,
+        @p_CategoryID = @CategoryID,
+        @p_MinPrice   = @MinPrice,
+        @p_MaxPrice   = @MaxPrice;
+END;
+
+-- ② Schema / metadata inspection (DBA tooling)
+-- Dynamically query sys.columns for any table name.
+-- The table name is validated against sys.objects first —
+-- never blindly concatenated from user input.
+DECLARE @TableName SYSNAME = N'Products';   -- comes from a trusted source
+DECLARE @SchemaName SYSNAME = N'dbo';
+
+-- Validate the table exists before using its name in SQL
+IF NOT EXISTS (
+    SELECT 1 FROM sys.tables t
+    JOIN   sys.schemas s ON t.schema_id = s.schema_id
+    WHERE  t.name = @TableName AND s.name = @SchemaName
+)
+    THROW 50010, 'Table not found — aborting dynamic query.', 1;
+
+-- Safe: object_id() resolves the name, no string concat in WHERE
+SELECT
+    c.column_id,
+    c.name          AS ColumnName,
+    tp.name         AS DataType,
+    c.max_length,
+    c.is_nullable,
+    c.is_identity
+FROM sys.columns  AS c
+JOIN sys.types    AS tp ON c.user_type_id = tp.user_type_id
+WHERE c.object_id = OBJECT_ID(QUOTENAME(@SchemaName) + '.' + QUOTENAME(@TableName))
+ORDER BY c.column_id;
+
+-- ③ Automated index maintenance (DBA script)
+-- QUOTENAME() safely brackets the object name,
+-- preventing any injected brackets or special chars.
+DECLARE @IndexSQL  NVARCHAR(MAX) = N'';
+
+SELECT @IndexSQL += N'
+    ALTER INDEX ' + QUOTENAME(i.name)
+    + N' ON ' + QUOTENAME(SCHEMA_NAME(t.schema_id))
+    + N'.' + QUOTENAME(t.name)
+    + N' REBUILD WITH (ONLINE = ON);'
+FROM sys.indexes  AS i
+JOIN sys.tables   AS t ON i.object_id = t.object_id
+WHERE i.type > 0                          -- skip heaps
+  AND i.is_disabled = 0
+  AND t.is_ms_shipped = 0;
+
+-- Inspect the generated SQL before running it:
+PRINT @IndexSQL;
+-- EXEC sp_executesql @IndexSQL;  -- uncomment to execute`,
+  },
+  {
     id: "error-example",
     title: "Syntax Error Example",
     category: "Errors",
