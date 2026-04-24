@@ -496,3 +496,161 @@ a:hover { text-decoration: underline; }
     color: #fff;
 }
 #blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 0.75rem; top: 0.5rem; }
+
+/* ---- Sample groups ---- */
+.samples-outer {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    max-height: 120px;
+    overflow-y: auto;
+}
+.sample-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(48,54,61,.4);
+}
+.sample-group:last-child { border-bottom: none; }
+.sample-group-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    min-width: 64px;
+    flex-shrink: 0;
+}
+.btn-sample {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+}
+.btn-sample:hover { border-color: var(--accent); color: var(--accent); }
+.btn-sample-active {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    background: rgba(88,166,255,.1) !important;
+}
+.btn-sample-danger { border-color: rgba(248,81,73,.4); color: var(--red); }
+.btn-sample-danger:hover { border-color: var(--red); color: var(--red); }
+.btn-sample-danger.btn-sample-active {
+    border-color: var(--red) !important;
+    color: var(--red) !important;
+    background: rgba(248,81,73,.1) !important;
+}
+
+/* ---- Safe Version button ---- */
+.btn-safe {
+    background: rgba(63,185,80,.12);
+    color: var(--green);
+    border: 1px solid rgba(63,185,80,.4);
+    padding: 5px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity .15s;
+}
+.btn-safe:hover { opacity: .85; }
+
+/* ---- Safe Version tab ---- */
+.tab-safe { color: var(--green) !important; }
+.tab-safe.tab-active { border-bottom-color: var(--green) !important; }
+
+/* ---- Diff view ---- */
+.diff-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+.diff-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    flex-shrink: 0;
+}
+.diff-col-header {
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.diff-before-header { border-right: 1px solid var(--border); }
+.diff-label-danger { color: var(--red); }
+.diff-label-safe   { color: var(--green); }
+
+.diff-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+.diff-col {
+    overflow-y: auto;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 8px 0;
+    background: var(--bg);
+}
+.diff-before { border-right: 1px solid var(--border); }
+
+.diff-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    white-space: pre;
+    padding: 0 8px 0 0;
+}
+.diff-gutter {
+    min-width: 32px;
+    text-align: right;
+    padding-right: 10px;
+    color: var(--text-muted);
+    font-size: 11px;
+    user-select: none;
+    flex-shrink: 0;
+    opacity: .5;
+}
+.diff-ctx     { color: var(--text); }
+.diff-removed { background: rgba(248,81,73,.12); color: var(--red); }
+.diff-removed .diff-gutter::before { content: "−"; color: var(--red); }
+.diff-added   { background: rgba(63,185,80,.10); color: var(--green); }
+.diff-added   .diff-gutter::before { content: "+"; color: var(--green); }
+
+.diff-explanation {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--bg2);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    flex-shrink: 0;
+    max-height: 140px;
+    overflow-y: auto;
+}
+.diff-explanation p { margin-bottom: 6px; }
+.diff-explanation p:last-child { margin-bottom: 0; }
+.diff-explanation code {
+    background: var(--bg3);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--orange);
+}
+.diff-explanation em { color: var(--accent); font-style: normal; font-weight: 600; }
