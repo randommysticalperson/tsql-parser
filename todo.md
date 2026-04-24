@@ -81,3 +81,11 @@
 - [x] Auto-load SQL + version from URL hash on page open
 - [x] Update URL hash silently when user parses (so browser back/forward works)
 - [x] Write vitest tests for the permalink encode/decode utility
+
+## AST Search Feature
+- [x] Implement astSearch utility: walk AST tree, match node types by query, collect matching node IDs and ancestor paths
+- [x] Add search box to AstTreeView panel with match count badge and clear button
+- [x] Auto-expand all ancestor nodes of matching results when a search is active
+- [x] Highlight matching text in node type labels
+- [x] Show "no results" empty state when search yields nothing
+- [x] Write vitest tests for the astSearch walk/match logic
