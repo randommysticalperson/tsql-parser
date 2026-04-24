@@ -1,0 +1,104 @@
+{
+  "mainAssemblyName": "TsqlParser",
+  "resources": {
+    "hash": "sha256-loccSXSdgiC7mcKnbw8D7fQlgIfdImt185HoDUdacI8=",
+    "jsModuleNative": {
+      "dotnet.native.8.0.26.d6xmxprcwj.js": "sha256-nz6Slg9hoiHFpoTpbSH310+CIVQZNn/25oQeopu/IgU="
+    },
+    "jsModuleRuntime": {
+      "dotnet.runtime.8.0.26.gi15eqi7o7.js": "sha256-HuKpYzsYoQBMbqMPjy15HX+ShsypvOKN9uGvoA7P/+o="
+    },
+    "wasmNative": {
+      "dotnet.native.wasm": "sha256-HN0KZPdgJQSKspTqwufA+VwLMYCHRhtPX/DNEznLftU="
+    },
+    "icu": {
+      "icudt_CJK.dat": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
+      "icudt_EFIGS.dat": "sha256-8fItetYY8kQ0ww6oxwTLiT3oXlBwHKumbeP2pRF4yTc=",
+      "icudt_no_CJK.dat": "sha256-L7sV7NEYP37/Qr2FPCePo5cJqRgTXRwGHuwF5Q+0Nfs="
+    },
+    "assembly": {
+      "Microsoft.AspNetCore.Components.wasm": "sha256-IMoOvW88Qetqeh5DnNc2x4AzBVW9eywyROBOlJrdNDI=",
+      "Microsoft.AspNetCore.Components.Web.wasm": "sha256-HiEORMg5rFelZrZjelljmDCqRGrJRGMD1L0DlnmR1sI=",
+      "Microsoft.AspNetCore.Components.WebAssembly.wasm": "sha256-rL+WqHRbIu6gPxBIiUu0EBhhppK7ox+p5zfxqg4pykk=",
+      "Microsoft.Extensions.Configuration.Abstractions.wasm": "sha256-87sn2TYqgdZ95sXmavjKEzoEfMgHnYQ9LOvnMX+aZcI=",
+      "Microsoft.Extensions.Configuration.Json.wasm": "sha256-/VUEfhgVp9FCU1rXnSNAI1mtW6EO5DpkV/5UNWDR/es=",
+      "Microsoft.Extensions.Configuration.wasm": "sha256-jYqHUZ07UYWc8POk7xhas6xQYH7t1qoTcylqoDqncJk=",
+      "Microsoft.Extensions.DependencyInjection.Abstractions.wasm": "sha256-2UR0uXzWcCJv7QXrFGxvBJ7FBRtNwxn03cQuqjvkfRM=",
+      "Microsoft.Extensions.DependencyInjection.wasm": "sha256-T/+qPF0RWC8dfbLNFgoTfla+JM2H3eY5L17aqODwzFc=",
+      "Microsoft.Extensions.Logging.Abstractions.wasm": "sha256-Rvq25zz4DZnW8CfJ8tK0WS0TkhOQsCrLGGMrGFhqdMI=",
+      "Microsoft.Extensions.Logging.wasm": "sha256-gRNqDIITN9/LJz459bgijHJ1O+l5fzsybyrFhw0Iqa4=",
+      "Microsoft.Extensions.Options.wasm": "sha256-ezKJDNjeghS/qMdQmUpBPdH7bCDLrqkNqS6RsLxlpOY=",
+      "Microsoft.Extensions.Primitives.wasm": "sha256-6187ynEahDlSLMBvD4vAmiLpZ3clRb5xu6rM7O8AxNo=",
+      "Microsoft.JSInterop.wasm": "sha256-2FU4/ycBlXBcuf7XP/gUpRARUIjxICi3ZchkBYrQD4g=",
+      "Microsoft.JSInterop.WebAssembly.wasm": "sha256-bz7DzPOpUm7yxitywpFXSwoV99YbQ2eAvdMvLK05+VY=",
+      "Microsoft.SqlServer.TransactSql.ScriptDom.wasm": "sha256-UPffBgvl4/zR2degEk4DuGhXDkHaRSDoMhfbc5GPqwA=",
+      "System.Collections.Concurrent.wasm": "sha256-7maDiaBWPGdsI+5Zc2XWdEy+JXqJuGOgPeLmErFRh0Q=",
+      "System.Collections.NonGeneric.wasm": "sha256-CuYmCfU9Q7tCZtBB5JJXcXZz1yFTSE5HVozOG1F+F8I=",
+      "System.Collections.wasm": "sha256-n6Cr7AZQm+o2sL0h40eZVDjD/qvuaNbaL094BqWj58c=",
+      "System.ComponentModel.wasm": "sha256-w++bxZN8S4zVT+TQXmquKYhde6Xq4b7h6dZ1aFOYyoc=",
+      "System.Console.wasm": "sha256-6cw45KNtm1YV+oYe6hJFIWsV9k814K9jESLs1wi8mFM=",
+      "System.Linq.wasm": "sha256-tTMNS1HtwGO9vK9Shx7sOrreZULJFSqKQSBeSm/m7MM=",
+      "System.Memory.wasm": "sha256-+inofFSHyFz/s7S/mWfr2xIPpDSxlJ83MFAWv8HEMg8=",
+      "System.Net.Http.wasm": "sha256-irGX14ztyXa3pYlbbjl4bn+VrWgS0yXH4cg00TjrfAI=",
+      "System.Net.Primitives.wasm": "sha256-/C8U8jT8FAYyxa1E/6L3jvVOS17WaIMo+DskwS5O4VI=",
+      "System.Private.CoreLib.wasm": "sha256-kRMkCE26IU9GUDcz73e/RFME0eI0V4RjkkkLXDmC0rg=",
+      "System.Private.Uri.wasm": "sha256-uMsyJa1i4MBPuLD95iQ9sWY7dOtlWAlU+LHa5a4/eWg=",
+      "System.Private.Xml.wasm": "sha256-5I9OzpPklZi4EQrsJxcooltHTWxjn9wkv15Q+HNqhgI=",
+      "System.Runtime.InteropServices.JavaScript.wasm": "sha256-DnN6v3Tjm62WQ+1JoyUTbq2syh31M5kqCNLGW2TsZD0=",
+      "System.Runtime.wasm": "sha256-PXeaUa3S6ixVEv0DJIY6be2XNJUNfWYN+x2KR8GLxp0=",
+      "System.Text.Encodings.Web.wasm": "sha256-yR8c+9PKIKNtrs26B7+ItdymjFw9AkeCiq5/LpQV8aE=",
+      "System.Text.Json.wasm": "sha256-T2uUHmoXlPtTMlcO1oI2nDPvz8WQRCPsyHCNFlQB2jA=",
+      "System.Text.RegularExpressions.wasm": "sha256-i08/l6Bc8SWm75hz/i0blQAv03HypRxvQNNaegd8veE=",
+      "System.Xml.ReaderWriter.wasm": "sha256-RyHmB6A6ofWSmcGJNowcC72GhRxJTGoOtRcWDyYWkL0=",
+      "TsqlParser.wasm": "sha256-ds+MDYD/l3AkJx8mkpvKwuaQFTVXrf96By6Hq8kq9Ls="
+    },
+    "satelliteResources": {
+      "cs": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-tmP09fUa7x3TB7Rno3xLyK0g2f8rFWjE0+BaDcZ9xfg="
+      },
+      "de": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-ZR/NmEMUwE3AcU1qzmzEbJ4W1ekqV+p369ub3evuFUU="
+      },
+      "es": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-gG8jnUHU1Vrm/IEDBDn5k5z1fOU5R3XWyxbbk6rXLII="
+      },
+      "fr": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-y3HEG2oQowOq5JrQpVX6Y0Heqb4SdHKEeUS1jrfTMVg="
+      },
+      "it": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-G5z1GkyQoUFlUduxkC7pk49i/TdNvPaxGBrua6Jciw8="
+      },
+      "ja": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-ZIi3CbKXHvrrLLaTEkjcjUawlSSzL9tzLYOqWp/gyTU="
+      },
+      "ko": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-3us0xDwbvsBDKUdVDjtPoxRM2zbB9lSwsLmWbxqqY24="
+      },
+      "pl": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-tjDzYznnHMIIgRqRW+f/kGSTDf6NQVag/gALBw1pcIc="
+      },
+      "pt-BR": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-E24tv9GZhOMepuG0m6GnaZu4BZuW6J5ejcvHkcjQFgM="
+      },
+      "ru": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-R/SQ0/aRohB7/VUsJvPGJ/ejV9MN9EMrVv8++RCIQjU="
+      },
+      "tr": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-IPh5nXGcIm8O4dkY6ci5QNyoRYtPkSDtOjwdRp8v+gA="
+      },
+      "zh-Hans": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-9Lhc8AgCCFjaAbaHC5aYRlWnThkkdDgHhTYhzpXCZQs="
+      },
+      "zh-Hant": {
+        "Microsoft.SqlServer.TransactSql.ScriptDom.resources.wasm": "sha256-Ltsc837tQ+KwP7ufM908rKAHxiMDuEpif7r1f8tjudI="
+      }
+    }
+  },
+  "cacheBootResources": true,
+  "debugLevel": 0,
+  "linkerEnabled": true,
+  "globalizationMode": "sharded",
+  "extensions": {
+    "blazor": {}
+  }
+}
