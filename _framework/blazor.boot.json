@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "TsqlParser",
   "resources": {
-    "hash": "sha256-+tqAsyaBV5KNq77dADfoijtdq/ybzPDr1dC1V5wFJac=",
+    "hash": "sha256-2ozdXl48BWmws7pG1bysTtkcsuG3RK92taYFSsWFyn8=",
     "jsModuleNative": {
       "dotnet.native.8.0.26.d6xmxprcwj.js": "sha256-nz6Slg9hoiHFpoTpbSH310+CIVQZNn/25oQeopu/IgU="
     },
@@ -50,7 +50,7 @@
       "System.Text.Json.wasm": "sha256-A60QJQnNlMysIY1PY03/W7/ehEjChX72O2baRrEhHcs=",
       "System.Text.RegularExpressions.wasm": "sha256-i08/l6Bc8SWm75hz/i0blQAv03HypRxvQNNaegd8veE=",
       "System.Xml.ReaderWriter.wasm": "sha256-RyHmB6A6ofWSmcGJNowcC72GhRxJTGoOtRcWDyYWkL0=",
-      "TsqlParser.wasm": "sha256-dfMi7lIow+AbiFolgvGaFXgOfOV91ygn2Lnf/30UB1I="
+      "TsqlParser.wasm": "sha256-StHgl1+7YKNGIpo6E5x2y5/0VYzVGfsuWMpBQVIR6yQ="
     },
     "satelliteResources": {
       "cs": {
