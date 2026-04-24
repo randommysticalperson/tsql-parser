@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "8jUQ8LVao2hgf5yBKaxiTqrZa934feIJCysubupXMyA=",
+  "Source": "SqlScriptDomApi",
+  "BasePath": "_content/SqlScriptDomApi",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

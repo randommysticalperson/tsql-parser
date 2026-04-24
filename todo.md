@@ -1,0 +1,66 @@
+# T-SQL Parser — Project TODO
+
+## Backend (.NET SqlScriptDOM API)
+- [x] Create .NET 8 Web API project at `dotnet-api/`
+- [x] Add Microsoft.SqlServer.TransactSql.ScriptDom NuGet package (v180.6.0)
+- [x] Implement `/parse` endpoint: parse T-SQL, return AST + errors + tokens
+- [x] Implement `/format` endpoint: format/pretty-print T-SQL via ScriptGenerator
+- [x] Support SQL Server version selector (2008–2022+) in parse/format endpoints
+- [x] Serialize AST nodes recursively into JSON tree structure
+- [x] Return parse errors with line, column, message, severity
+- [x] Return token list with type, text, line, column, offset
+- [x] Implement `/health` endpoint returning status and ScriptDOM version
+
+## Node.js / tRPC Bridge
+- [x] Add tRPC procedure `tsql.parse` that proxies to .NET API
+- [x] Add tRPC procedure `tsql.format` that proxies to .NET API
+- [x] Add tRPC procedure `tsql.health` for API status
+- [x] Start .NET API as a child process from Express server startup
+- [x] Handle .NET API startup/health check gracefully
+
+## Frontend — Core Layout
+- [x] Design dark-themed, elegant layout with top nav and two-panel split
+- [x] SQL Server version selector dropdown (2008–2022+)
+- [x] Example snippets library panel/drawer with quick-load buttons (8 snippets)
+- [x] Copy-to-clipboard functionality for all output panels
+- [x] Status bar with statement count, token count, version info
+- [x] API health indicator in header
+
+## Frontend — SQL Editor
+- [x] Integrate CodeMirror 6 with MSSQL syntax highlighting
+- [x] Parse-on-demand button + keyboard shortcut (Ctrl+Enter)
+- [x] Line numbers, bracket matching, fold gutter
+- [x] Show parse error panel below editor
+
+## Frontend — AST Tree View
+- [x] Interactive collapsible tree component for AST nodes
+- [x] Node type badges with color coding by node category
+- [x] Expand/collapse all controls
+- [x] Inline property display per node
+
+## Frontend — Token List
+- [x] Scrollable token list with type, text, line, column
+- [x] Color-coded token type badges
+- [x] Filter/search tokens by type or text
+- [x] Category filter (Keywords, Identifiers, Literals, etc.)
+- [x] Hide whitespace toggle
+
+## Frontend — Formatter Output
+- [x] Formatted SQL output panel with syntax highlighting
+- [x] Copy-to-clipboard button
+- [x] Apply formatted SQL back to editor
+- [x] Format options popover (casing, indent, newlines, semicolons)
+
+## Frontend — Error Panel
+- [x] Parse errors list with line, column, message, severity
+- [x] Visual severity indicators (error/warning)
+- [x] Success state with statement count
+
+## Testing
+- [x] Vitest tests for tRPC tsql.parse procedure (6 tests)
+- [x] Vitest tests for tRPC tsql.format procedure (4 tests)
+- [x] Vitest tests for tRPC tsql.health procedure (3 tests)
+- [x] All 14 tests pass
+
+## Final
+- [x] Save checkpoint
