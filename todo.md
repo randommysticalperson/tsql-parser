@@ -68,3 +68,9 @@
 ## New Snippets
 - [x] Add "SQL Injection Detection" snippet showing classic injection patterns and sp_executesql safe parameterization
 - [x] Add "SQL Injection — Legitimate Use" snippet showing ethical/benign dynamic SQL (search proc, schema inspection)
+
+## Bug Fixes (Production)
+- [x] Fix Google Fonts not loading (Inter + JetBrains Mono were inside a comment block in index.html)
+- [x] Fix CodeMirror editor layout garbled in production (caused by missing font metrics)
+- [x] Fix .NET API launcher: was calling `dotnet <native-binary>` (invalid) — now runs native binary directly
+- [x] Fix .NET API not starting in production: launcher now auto-installs .NET 8 runtime if missing

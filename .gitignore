@@ -111,3 +111,6 @@ temp/
 
 # Manus version file (auto-generated, not part of source)
 client/public/__manus__/version.json
+dotnet-api/publish/
+dotnet-api/SqlScriptDomApi/bin/Release/net8.0/linux-x64/
+dotnet-api/SqlScriptDomApi/obj/Release/
