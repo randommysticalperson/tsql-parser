@@ -428,6 +428,25 @@ a:hover { text-decoration: underline; }
     background: var(--bg);
 }
 
+/* ---- CodeMirror host ---- */
+.cm-host {
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.cm-host > .cm-editor {
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+}
+.cm-host.cm-host-error > .cm-editor {
+    border-left: 3px solid var(--red);
+}
+/* Remove the old textarea style since we replaced it */
+.sql-editor { display: none; }
+
 /* ---- Scrollbars ---- */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg2); }
